@@ -1,141 +1,55 @@
-# ==============================================================================
-# Nombre del Flujo de Trabajo: Build Android APK
-# ==============================================================================
-# Este archivo define la estrategia de automatización completa para compilar,
-# empaquetar y generar el artefacto APK para Android.
-# ==============================================================================
-
 name: Build Android APK
 
-# ==============================================================================
-# Disparadores del Flujo de Trabajo (Triggers)
-# ==============================================================================
-# Define cuándo se ejecutará este flujo de trabajo de manera automática.
-# ==============================================================================
-
 on:
-  # Permite ejecutar el flujo de forma manual desde la interfaz de GitHub Actions.
   workflow_dispatch:
-
-  # Ejecuta el flujo automáticamente ante eventos de inserción (push) en la rama principal.
   push:
     branches: [ "main" ]
 
-# ==============================================================================
-# Variables de Entorno Globales
-# ==============================================================================
-# Configuración centralizada de versiones para Node.js y Java Development Kit (JDK).
-# ==============================================================================
-
 env:
-  NODE_VERSION: '22'    # Versión de Node.js utilizada para el entorno de compilación.
-  JAVA_VERSION: '17'    # Versión de JDK necesaria para el proceso de compilación de Gradle.
-
-# ==============================================================================
-# Trabajos (Jobs)
-# ==============================================================================
-# Definición de las tareas a ejecutar dentro del entorno virtualizado.
-# ==============================================================================
+  NODE_VERSION: '22'
+  JAVA_VERSION: '17'
 
 jobs:
   build:
-    # Sistema operativo sobre el cual se ejecutará el flujo de trabajo.
     runs-on: ubuntu-latest
-
-    # ==========================================================================
-    # Pasos de Ejecución (Steps)
-    # ==========================================================================
-    # Secuencia ordenada de comandos y acciones para completar la compilación.
-    # ==========================================================================
-
     steps:
-      # ------------------------------------------------------------------------
-      # Paso 1: Descarga del Código Fuente
-      # ------------------------------------------------------------------------
-      # Clona el repositorio en la máquina virtual para acceder a los archivos.
-      # ------------------------------------------------------------------------
       - name: Checkout Source Code
         uses: actions/checkout@v4
 
-      # ------------------------------------------------------------------------
-      # Paso 2: Configuración del Entorno Node.js
-      # ------------------------------------------------------------------------
-      # Instala la versión de Node.js definida y habilita el caché de npm.
-      # ------------------------------------------------------------------------
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
 
-      # ------------------------------------------------------------------------
-      # Paso 3: Instalación de Dependencias del Proyecto
-      # ------------------------------------------------------------------------
-      # Ejecuta la instalación de los paquetes necesarios definidos en package.json.
-      # ------------------------------------------------------------------------
       - name: Install Project Dependencies
-      run: npm install
+        run: npm install
 
-      # ------------------------------------------------------------------------
-      # Paso 4: Construcción de la Aplicación Web
-      # ------------------------------------------------------------------------
-      # Compila el frontend estático. Solo se ejecuta si el comando existe.
-      # ------------------------------------------------------------------------
       - name: Build Web Application
         run: npm run build --if-present
 
-      # ------------------------------------------------------------------------
-      # Paso 5: Sincronización de Capacitor con Android
-      # ------------------------------------------------------------------------
-      # Actualiza el proyecto nativo de Android con los últimos cambios web.
-      # ------------------------------------------------------------------------
       - name: Sync Capacitor with Android
         run: npx cap sync android
 
-      # ------------------------------------------------------------------------
-      # Paso 6: Configuración del Java Development Kit (JDK)
-      # ------------------------------------------------------------------------
-      # Prepara el entorno Java requerido para ejecutar las herramientas de Gradle.
-      # ------------------------------------------------------------------------
       - name: Setup Java Development Kit
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: ${{ env.JAVA_VERSION }}
 
-      # ------------------------------------------------------------------------
-      # Paso 7: Asignación de Permisos de Ejecución a Gradle
-      # ------------------------------------------------------------------------
-      # Navega al directorio de Android y otorga permisos de ejecución al script.
-      # ------------------------------------------------------------------------
       - name: Grant Execute Permission For Gradle
         run: |
           cd android
           chmod +x gradlew
 
-      # ------------------------------------------------------------------------
-      # Paso 8: Compilación del APK de Depuración
-      # ------------------------------------------------------------------------
-      # Ejecuta la compilación de Gradle para generar el archivo APK de pruebas.
-      # ------------------------------------------------------------------------
       - name: Build Debug APK
         run: |
           cd android
           ./gradlew assembleDebug --no-daemon
 
-      # ------------------------------------------------------------------------
-      # Paso 9: Verificación del Artefacto Generado
-      # ------------------------------------------------------------------------
-      # Lista el contenido del directorio para confirmar la existencia del APK.
-      # ------------------------------------------------------------------------
       - name: Verify Generated APK
         run: ls -la android/app/build/outputs/apk/debug/
 
-      # ------------------------------------------------------------------------
-      # Paso 10: Carga del Archivo APK como Artefacto
-      # ------------------------------------------------------------------------
-      # Almacena el APK compilado para que pueda ser descargado desde GitHub.
-      # ------------------------------------------------------------------------
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
