@@ -1,0 +1,22 @@
+{
+  "name": "entrenador-eje-y-accion-android",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

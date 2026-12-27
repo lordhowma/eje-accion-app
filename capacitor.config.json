@@ -1,0 +1,13 @@
+{
+  "appId": "com.ejeyaccion.entrenador",
+  "appName": "Eje y Acción",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  }
+}
