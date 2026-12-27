@@ -23,37 +23,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build Web App
-        run: npm run build
-
-      - name: Copy to Android
-        run: |
-          npx cap copy
-          python3 -c '
-          import xml.etree.ElementTree as ET
-          tree = ET.parse("android/app/src/main/AndroidManifest.xml")
-          root = tree.getroot()
-          for app in root.iter("application"):
-              app.set("android:debuggable", "false")
-          tree.write("android/app/src/main/AndroidManifest.xml", encoding="utf-8")
-          '
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Build Debug APK
-        run: |
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+      - name: Sync Capacitor
+        run: npx cap sync android
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
