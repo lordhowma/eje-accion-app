@@ -7,65 +7,53 @@ on:
       - main
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Setup Java 21
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: 'zulu'
+          java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Add Android platform
-        run: npx cap add android
+      - name: Build Web App
+        run: npm run build
 
-      - name: Add camera, microphone and internet permissions
+      - name: Copy to Android
         run: |
-          python3 - << 'EOF'
-          import pathlib
-          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
-          xml = p.read_text(encoding="utf-8")
-          perms = [
-              '<uses-permission android:name="android.permission.INTERNET" />',
-              '<uses-permission android:name="android.permission.CAMERA" />',
-              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-          ]
-          missing = [perm for perm in perms if perm not in xml]
-          if missing:
-              block = "\n    ".join(missing) + "\n\n    <application"
-              xml = xml.replace("<application", block, 1)
-              p.write_text(xml, encoding="utf-8")
-          print("Permissions OK:", p.read_text(encoding="utf-8"))
-          EOF
+          npx cap copy
+          python3 -c '
+          import xml.etree.ElementTree as ET
+          tree = ET.parse("android/app/src/main/AndroidManifest.xml")
+          root = tree.getroot()
+          for app in root.iter("application"):
+              app.set("android:debuggable", "false")
+          tree.write("android/app/src/main/AndroidManifest.xml", encoding="utf-8")
+          '
 
-      - name: Sync Capacitor Android
-        run: npx cap sync android
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build Debug APK
+        run: |
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Entrenador-Eje-y-Accion-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
