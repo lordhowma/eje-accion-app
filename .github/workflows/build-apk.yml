@@ -74,6 +74,7 @@ jobs:
       # Ejecuta la instalación de los paquetes necesarios definidos en package.json.
       # ------------------------------------------------------------------------
       - name: Install Project Dependencies
+        working-directory: .
         run: npm install
 
       # ------------------------------------------------------------------------
